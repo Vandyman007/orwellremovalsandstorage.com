@@ -51,16 +51,30 @@ def _areas():
         f'<div class="flex flex-wrap gap-2 justify-center mt-6">{pills}</div></div></div>',
         bg="bg-white", extra="logo-row overflow-hidden")
 
+# Storage pages should show STORAGE imagery (vaults, containers, warehouse, depot) — keep them
+# to that sub-theme so a removals van never lands beside "secure container storage" copy.
+_STORAGE_KW = ("vault", "container", "warehouse", "depot", "stored", "crate", "racking",
+               "storage room", "storage area", "storage facility", "storage unit",
+               "storage cage", "storage space", "storage building", "storage yard")
+STORAGE_PREFER = set(p[0] for p in E.PHOTOS if any(k in p[1].lower() for k in _STORAGE_KW))
+
 def service_page(s):
     h1 = s.get("h1") or (s["name"] + " in Ipswich &amp; Suffolk")
     # bias every image on the page toward this service's subject (e.g. "Packing Service Packing")
     topic = s["name"] + " " + s.get("topic", "")
-    feat_photo = (E.match_photo(E._strip_tags(s.get("intro", "")) + " " + topic, salt=s["slug"] + "-feat")
+    is_storage = "storage" in s["slug"]
+    prefer = STORAGE_PREFER if is_storage else None
+    hero_slug = s["photo"]
+    if is_storage:
+        m = E.match_photo("secure storage containers and vaults at the depot", salt=s["slug"] + "-hero", prefer=prefer)
+        if m:
+            hero_slug = m[0]
+    feat_photo = (E.match_photo(E._strip_tags(s.get("intro", "")) + " " + topic, salt=s["slug"] + "-feat", prefer=prefer)
                   or E.page_photos(s["slug"] + "-f", 1)[0])
     body = "\n".join([
-        _hero(h1, s["lead"], s["photo"], s["kicker"]),
+        _hero(h1, s["lead"], hero_slug, s["kicker"]),
         section(prose(s["intro"]), bg="bg-white", extra="logo-row overflow-hidden"),
-        E.media_rows(s["bodyhtml"], seed=s["slug"], bg="bg-beige", topic=topic),
+        E.media_rows(s["bodyhtml"], seed=s["slug"], bg="bg-beige", topic=topic, prefer=prefer),
         E.wolves_feature_panel(feat_photo, reverse=True, bg="bg-white", name=s["name"]),
         E.step_process(bg="bg-lightgrey", topic=s.get("topic", "Removal")),
         _related(s["related"]),

@@ -465,7 +465,11 @@ def get_a_quote():
 # ================================================================ GALLERY
 def gallery():
     hero_slug = "orwell-box-lorry-ipswich-street"
-    pics = [p for p in E.PHOTOS if p[0] != hero_slug]  # exclude the hero so it isn't shown twice
+    _all = [p for p in E.PHOTOS if p[0] != hero_slug]  # exclude the hero so it isn't shown twice
+    # The library now holds 260+ photos — show a curated, evenly-spread 48 so the page stays
+    # light while still spanning vans, lorries, loading, packing, storage and houses.
+    N = 48
+    pics = ([_all[int(i * len(_all) / N)] for i in range(N)] if len(_all) > N else _all)
     body = "\n".join([
         page_hero("Our Work in Pictures",
                   "Real Orwell Removals &amp; Storage moves &mdash; our team, vans and storage across Ipswich and Suffolk.",
